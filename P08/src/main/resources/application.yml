@@ -1,0 +1,51 @@
+server:
+  port: 5080
+spring:
+  application:
+    name: hotel-booking-architecture-portfolio
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+  jackson:
+    default-property-inclusion: non_null
+  sql:
+    init:
+      mode: never
+hotel:
+  datasource:
+    primary:
+      url: ${HOTEL_DB_URL:jdbc:postgresql://localhost:5432/hotel}
+      username: ${HOTEL_DB_USER:hotel}
+      password: ${HOTEL_DB_PASSWORD:hotel_dev_password}
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        maximum-pool-size: 12
+        minimum-idle: 2
+        connection-timeout: 3000
+    replica:
+      url: ${HOTEL_REPLICA_URL:jdbc:postgresql://localhost:5433/hotel}
+      username: ${HOTEL_DB_USER:hotel}
+      password: ${HOTEL_DB_PASSWORD:hotel_dev_password}
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        maximum-pool-size: 8
+        minimum-idle: 1
+        connection-timeout: 1500
+    payments:
+      url: ${PAYMENTS_DB_URL:jdbc:postgresql://localhost:5434/payments}
+      username: ${PAYMENTS_DB_USER:payments}
+      password: ${PAYMENTS_DB_PASSWORD:payments_dev_password}
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        maximum-pool-size: 6
+        minimum-idle: 1
+  notifications:
+    queue-capacity: 100
+  outbox:
+    relay-delay-ms: 1000
+logging:
+  level:
+    hotelbooking: INFO
+    org.springframework.jdbc.core: WARN

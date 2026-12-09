@@ -1,0 +1,78 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hotel-db
+    environment:
+      POSTGRES_DB: hotel
+      POSTGRES_USER: hotel
+      POSTGRES_PASSWORD: hotel_dev_password
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    command: >-
+      postgres -c wal_level=replica -c max_wal_senders=10
+      -c max_replication_slots=10 -c max_prepared_transactions=10
+      -c max_slot_wal_keep_size=1GB -c hot_standby=on
+    ports: ["5432:5432"]
+    volumes:
+      - hotel-db-data:/var/lib/postgresql/data
+      - ./db/primary-init.sh:/docker-entrypoint-initdb.d/01-primary-init.sh:ro
+      - ./db/init.sql:/docker-entrypoint-initdb.d/02-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hotel -d hotel"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  replica:
+    image: postgres:16-alpine
+    container_name: hotel-replica
+    user: postgres
+    environment:
+      PGPASSWORD: hotel_replication_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    entrypoint: ["/bin/sh", "/scripts/replica-entrypoint.sh"]
+    ports: ["5433:5432"]
+    volumes:
+      - hotel-replica-data:/var/lib/postgresql/data
+      - ./db/replica-entrypoint.sh:/scripts/replica-entrypoint.sh:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  payments:
+    image: postgres:16-alpine
+    container_name: hotel-payments-db
+    environment:
+      POSTGRES_DB: payments
+      POSTGRES_USER: payments
+      POSTGRES_PASSWORD: payments_dev_password
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    command: >-
+      postgres -c max_prepared_transactions=10
+    ports: ["5434:5432"]
+    volumes:
+      - payments-db-data:/var/lib/postgresql/data
+      - ./db/payments.sql:/docker-entrypoint-initdb.d/01-payments.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payments -d payments"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: hotel-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6379:6379"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  hotel-db-data:
+  hotel-replica-data:
+  payments-db-data:
+  redis-data:
