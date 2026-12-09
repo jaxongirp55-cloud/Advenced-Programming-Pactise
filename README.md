@@ -1,6 +1,6 @@
-# Hotel Booking — Architecture Portfolio P04–P12c (Java)
+# Advanced Programming Practices Portfolio P01–P12c
 
-A progressive Java/Spring Boot implementation of the Advanced Software Design & Architecture hotel-booking practices. It preserves the P03 project as its baseline and adds the deliverables and implementation stages for P04, P05, P06, P07, P08, P09, P10, P11, P12, P12b and P12c.
+A progressive portfolio for Advanced Programming Practices P01–P12c. P01 contains the project-baseline planning and peer-review evidence; P02 contains the operating-system process lab in Python; P03–P12c build the hotel-booking application in Java/Spring Boot.
 
 ## What is included
 
@@ -14,9 +14,10 @@ A progressive Java/Spring Boot implementation of the Advanced Software Design & 
 
 ## Requirements
 
-- Java 21+
-- Maven 3.9+
-- Docker Desktop with Docker Compose
+- Python 3.10+ for the P02 standard-library lab
+- Java 21+ and Maven 3.9+ for the later Java projects
+- Docker Desktop with Docker Compose for database/Redis-backed practices
+- P01 is planning-only and does not require a compiler
 
 The container used to assemble this submission has Java 21, but Maven and Docker are not installed and outbound dependency downloads are blocked. The standalone P04 production source was compiled with `javac` and its demo/race outputs were checked. The Spring Boot application and database/Redis integration tests are prepared in source form but need Maven and Docker to execute on your computer.
 
@@ -52,7 +53,7 @@ Use the same `Idempotency-Key` and same request body when retrying an uncertain 
 
 ## Separate practice folders
 
-Each practice now has its own folder with its relevant code, tests, documentation and/or diagrams: [P03](P03/), [P04](P04/), [P05](P05/), [P06](P06/), [P07](P07/), [P08](P08/), [P09](P09/), [P10](P10/), [P11](P11/), [P12](P12/), [P12b](P12b/) and [P12c](P12c/). The root project remains the integrated end-to-end application.
+Each practice has its own folder with relevant solution materials: [P01](P01/) (planning documents), [P02](P02/) (Python process lab), [P03](P03/), [P04](P04/), [P05](P05/), [P06](P06/), [P07](P07/), [P08](P08/), [P09](P09/), [P10](P10/), [P11](P11/), [P12](P12/), [P12b](P12b/) and [P12c](P12c/). The root project remains the integrated end-to-end application.
 
 ## Build each practice
 
@@ -69,6 +70,8 @@ The P03 and P04 projects remain independent; P05 is a standalone contract-layer 
 
 | Practice | Deliverables and implementation | Details |
 |---|---|---|
+| P01 | Project scope, customer actions, booking rules, quality concerns, context sketch, glossary, worked examples, peer-review improvement and individual reflection model | [P01/](P01/) |
+| P02 | Parent/child process lab, PID observation, process lifecycle, user/kernel file-write trace, POSIX fork/exec/waitpid demo, EXIT_CODE 7-to-0 experiment, worksheet and runtime ADR | [P02/](P02/) |
 | P04 | SOLID refactoring, interfaces, 8 characterization tests | `P04/` |
 | P05 | S1–S6 quality scenarios, four bounded contexts, rule ownership | `docs/quality-scenarios.md`, `docs/contexts.md`, `diagrams/architecture.drawio` |
 | P06 | Modular monolith, module contracts and architecture tests | `src/main/java/hotelbooking/`, `src/test/java/hotelbooking/architecture/`, ADR-001 |
