@@ -1,17 +1,16 @@
-# Advanced Programming Practices — P04 to P12c
+# Hotel Booking — Architecture Portfolio P04–P12c (Java)
 
-Java implementation portfolio for the Advanced Programming Practices exercises.
+A progressive Java/Spring Boot implementation of the Advanced Software Design & Architecture hotel-booking practices. It preserves the P03 project as its baseline and adds the deliverables and implementation stages for P04, P05, P06, P07, P08, P09, P10, P11, P12, P12b and P12c.
 
-## Project structure
+## What is included
 
-- `P04/` — standalone Java booking refactor, interfaces, behaviour and JUnit tests.
-- `src/main/java/` — Spring Boot modular hotel booking application and reliability patterns.
-- `src/test/java/` — unit tests, architecture boundary tests, queue/backpressure tests and distributed-systems tests.
-- `db/` — PostgreSQL initialization, payments database and read-replica scripts.
-- `docker-compose.yml` — PostgreSQL primary/replica, payments database and Redis services.
-- `docs/` — requirements, contexts, quality scenarios, design notes, ADR-001…ADR-008, OpenAPI and experiment traces.
-- `diagrams/architecture.drawio` — editable architecture diagram.
-- `tools/` — P09 concurrency strategy notes and P10 burst driver.
+- `P04/` — standalone P04 Java snapshot, including the eight JUnit tests, diagrams and P04 notes.
+- `src/main/java/` — progressive modular-monolith implementation: Rooms, Reservations, Payments, Notifications, API, caching, read routing, idempotency, 2PC, saga, outbox relay and version vectors.
+- `src/test/java/` — unit, module-boundary, retry, concurrency-policy, bounded-queue and distributed-transaction tests.
+- `db/` + `docker-compose.yml` — PostgreSQL primary, physical read replica, separate payments database and Redis broker.
+- `docs/` — quality scenarios, contexts, capacity, OpenAPI, experiment traces and ADR-001…ADR-008.
+- `diagrams/architecture.drawio` — P05 context map and P06 module view.
+- `tools/` — P09 strategy comparison and P10 queue burst driver.
 
 ## Requirements
 
@@ -19,14 +18,65 @@ Java implementation portfolio for the Advanced Programming Practices exercises.
 - Maven 3.9+
 - Docker Desktop with Docker Compose
 
-## Run
+The container used to assemble this submission has Java 21, but Maven and Docker are not installed and outbound dependency downloads are blocked. The standalone P04 production source was compiled with `javac` and its demo/race outputs were checked. The Spring Boot application and database/Redis integration tests are prepared in source form but need Maven and Docker to execute on your computer.
+
+## Start infrastructure
 
 ```bash
 docker compose up -d db replica payments redis
+```
+
+Wait for all four services to become healthy. First startup of `replica` performs `pg_basebackup` from `db`; later restarts reuse the data volume.
+
+## Run the Spring Boot app
+
+```bash
 mvn test
 mvn spring-boot:run
 ```
 
 The API listens on `http://localhost:5080`.
 
-See the detailed instructions in this repository's project `README.md` and `docs/`.
+## API quick checks
+
+```bash
+curl "http://localhost:5080/rooms/availability?checkIn=2026-11-12&checkOut=2026-11-14"
+curl -i -X POST http://localhost:5080/reservations \
+  -H "Content-Type: application/json" -H "Idempotency-Key: maya-r7-2026-11-12" \
+  -d '{"guestName":"Maya","guestEmail":"maya@example.com","roomNumber":"R7","checkIn":"2026-11-12","checkOut":"2026-11-14"}'
+curl "http://localhost:5080/stats"
+curl -X DELETE "http://localhost:5080/reservations/RESERVATION_ID"
+```
+
+Use the same `Idempotency-Key` and same request body when retrying an uncertain POST. Reusing the key with a different body returns HTTP 409.
+
+## Practice map
+
+| Practice | Deliverables and implementation | Details |
+|---|---|---|
+| P04 | SOLID refactoring, interfaces, 8 characterization tests | `P04/` |
+| P05 | S1–S6 quality scenarios, four bounded contexts, rule ownership | `docs/quality-scenarios.md`, `docs/contexts.md`, `diagrams/architecture.drawio` |
+| P06 | Modular monolith, module contracts and architecture tests | `src/main/java/hotelbooking/`, `src/test/java/hotelbooking/architecture/`, ADR-001 |
+| P07 | Capacity model, Spring Boot API, PostgreSQL persistence, OpenAPI | `docs/capacity.md`, `db/init.sql`, `docs/openapi.yaml` |
+| P08 | Redis cache-aside, invalidation, counters and experiment plan | `AvailabilityCache.java`, `docs/cache-experiment.md`, ADR-002 |
+| P09 | In-process lock, row lock, optimistic version and exclusion constraint | `JdbcReservationStore.java`, `db/init.sql`, ADR-003 |
+| P10 | Bounded notification executor, backpressure, shutdown and metrics | `QueuedNotificationSender.java`, ADR-004 |
+| P11 | Transactional idempotency-key claim and bounded retry helper | `IdempotentBookingService.java`, ADR-005 |
+| P12 | Physical read replica, replication lag query, read-your-writes cookie and fallback | `AvailabilityReadService.java`, `ReadYourWrites.java`, ADR-006 |
+| P12b | Two-phase commit, durable decision log, crash flag and recovery endpoint | `TwoPhaseCommitCoordinator.java`, `DistributedBookingService.java`, ADR-007 |
+| P12c | Transactional outbox, Redis Stream, saga compensation and vector clocks | `Outbox*`, `BookingSagaService.java`, `VersionVector.java`, ADR-008 |
+
+## Important design notes
+
+1. P04 intentionally keeps its race demonstration unfixed. The final application applies P09 database protections.
+2. P07/P09 use PostgreSQL as the source of truth. The exclusion constraint is the last line of defence against overlapping active stays.
+3. P08 invalidates the availability cache after booking/cancellation. Cache TTL is 20 seconds as a fallback when Redis invalidation is unavailable.
+4. P10's bounded worker queue demonstrates backpressure. The final P12c composition uses the transactional outbox as the durable notification path.
+5. P11 claims the idempotency key and writes the reservation in the same primary-database transaction.
+6. P12 routes ordinary reads to the replica but routes reads carrying a recent `hotel_last_write` cookie to the primary. Replica failure falls back to the primary.
+7. P12b is a teaching implementation of PostgreSQL prepared transactions. Run only in this isolated lab: 2PC can block when the coordinator is unavailable. The durable COMMIT decision is written before phase-two commits.
+8. P12c is at-least-once delivery. A real email provider should receive `eventId` as its idempotency key; the lab consumer persists event delivery status to demonstrate deduplication and recovery.
+
+## Test count
+
+The source tree contains 36 unit/architecture test methods across the modular application. P04's standalone suite separately contains the eight tests required by that practice. Test methods present in source are not the same as tests executed: this build environment has no Maven or Docker, so neither JUnit execution nor PostgreSQL/Redis integration has been verified here. Run `mvn test` and the Docker-backed checks before claiming those checks are green.

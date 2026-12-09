@@ -1,0 +1,149 @@
+openapi: 3.0.3
+info:
+  title: Hotel Booking API
+  version: 1.0.0
+  description: Teaching API for the P07–P12c hotel-booking architecture portfolio.
+servers:
+  - url: http://localhost:5080
+paths:
+  /rooms/availability:
+    get:
+      summary: List available rooms for a half-open stay interval
+      parameters:
+        - in: query
+          name: checkIn
+          required: true
+          schema: { type: string, format: date }
+        - in: query
+          name: checkOut
+          required: true
+          schema: { type: string, format: date }
+        - in: cookie
+          name: hotel_last_write
+          required: false
+          schema: { type: string }
+      responses:
+        '200': { description: Available room list }
+        '400': { description: Invalid date interval }
+  /reservations:
+    post:
+      summary: Create a reservation idempotently
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReserveRequest'
+      responses:
+        '201': { description: Reservation created or previous result replayed }
+        '400': { description: Invalid dates or request }
+        '404': { description: Room not found }
+        '409': { description: Unavailable room or idempotency-key conflict }
+  /reservations/{id}:
+    get:
+      summary: Retrieve a reservation
+      parameters:
+        - $ref: '#/components/parameters/ReservationId'
+      responses:
+        '200': { description: Reservation details }
+        '404': { description: Reservation not found }
+    delete:
+      summary: Cancel a reservation
+      parameters:
+        - $ref: '#/components/parameters/ReservationId'
+      responses:
+        '200': { description: Reservation cancelled }
+        '404': { description: Reservation not found }
+  /admin/cache/invalidate:
+    post:
+      summary: Invalidate all cached availability entries (teaching/admin endpoint)
+      responses:
+        '200': { description: Cache invalidation requested }
+  /stats:
+    get:
+      summary: Return application counters
+      responses:
+        '200': { description: Application statistics }
+  /notifications/stats:
+    get:
+      summary: Return bounded-notification queue counters
+      responses:
+        '200': { description: Queue statistics }
+  /distributed/bookings:
+    post:
+      summary: Run the isolated P12b two-phase-commit exercise
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reservationId, guestName, guestEmail, roomNumber, checkIn, checkOut, depositCents]
+              properties:
+                reservationId: { type: string }
+                guestName: { type: string }
+                guestEmail: { type: string, format: email }
+                roomNumber: { type: string }
+                checkIn: { type: string, format: date }
+                checkOut: { type: string, format: date }
+                depositCents: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '201': { description: Both participants committed }
+        '409': { description: Transaction aborted }
+  /distributed/recover/{transactionId}:
+    post:
+      summary: Recover a durable COMMIT decision
+      parameters:
+        - in: path
+          name: transactionId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Prepared participants recovered }
+        '500': { description: Recovery failed }
+  /front-desk/edits/{entityId}:
+    put:
+      summary: Record front-desk edit with version-vector conflict detection
+      parameters:
+        - in: path
+          name: entityId
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Front-Desk-Node
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [observedVector, payload]
+              properties:
+                observedVector: { type: object, additionalProperties: { type: integer, format: int64 } }
+                payload: { type: object, additionalProperties: true }
+      responses:
+        '200': { description: Edit status and merged version vector }
+components:
+  parameters:
+    ReservationId:
+      in: path
+      name: id
+      required: true
+      schema: { type: string }
+  schemas:
+    ReserveRequest:
+      type: object
+      required: [guestName, guestEmail, roomNumber, checkIn, checkOut]
+      properties:
+        guestName: { type: string, minLength: 1 }
+        guestEmail: { type: string, format: email }
+        roomNumber: { type: string, minLength: 1 }
+        checkIn: { type: string, format: date }
+        checkOut: { type: string, format: date }
