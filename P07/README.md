@@ -1,16 +1,15 @@
 # P07 — Spring Boot API and PostgreSQL
 
-This folder groups the P07 REST API, persistence, schema and API-contract deliverables.
+**Build:** run `mvn clean test` from this folder. The P07 Maven entry point uses the canonical integrated source at `../src/main/java` and tests at `../src/test/java`; local P07 files are a curated snapshot of the API, persistence and schema work.
 
 ## Included
-- `src/main/java/`: application entry point, REST controllers, reservation/room domain and PostgreSQL adapters.
-- `src/main/resources/application.yml`: application and datasource configuration.
-- `src/test/java/`: booking service and date-range tests.
+- REST controllers, reservation/room domain and PostgreSQL adapters.
+- `src/main/resources/application.yml`: service configuration.
+- `src/test/java/`: booking/date test snapshot.
 - `db/init.sql`: PostgreSQL schema and constraints.
 - `docs/openapi.yaml`: OpenAPI contract.
-- `docs/api-check.md`: endpoint verification checklist.
-- `docs/capacity.md`: transparent workload/capacity estimate.
-- `docker-compose.yml`: local infrastructure configuration.
+- `docs/api-check.md`: API verification checklist.
+- `docs/capacity.md`: workload/capacity estimate.
+- `docker-compose.yml`: local infrastructure.
 
-## Build
-Some P07 classes depend on shared modules introduced by later practices. To compile and test the complete integrated application, run `mvn test` from the repository root. This folder is a curated P07 deliverable set, not an independent Maven module.
+Requirements: Java 21+, Maven 3.9+, Docker Compose.

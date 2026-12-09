@@ -1,14 +1,12 @@
 # P12b — Two-Phase Commit
 
-This folder contains the isolated two-database transaction exercise.
+**Build:** run `mvn clean test` from this folder. Its Maven entry point compiles the canonical integrated source and test suite from `../src`; the folder below contains the P12b participant/coordinator and database evidence snapshot.
 
 ## Included
-- `src/main/java/hotelbooking/reliability/`: Participant, PostgresParticipant, TwoPhaseCommitCoordinator and DistributedBookingService.
-- `src/main/java/hotelbooking/payments/`: payment contract and PostgreSQL implementation.
-- `src/main/java/hotelbooking/api/DistributedBookingController.java`: booking and recovery endpoints.
+- Participant, PostgreSQL participant, coordinator and distributed booking service.
+- Payments API and PostgreSQL implementation.
 - `src/test/java/hotelbooking/reliability/TwoPhaseCommitCoordinatorTest.java`: coordinator tests.
-- `db/payments.sql`, `docs/two-databases.md`, `docs/two-phase-cost.md`: database setup, transaction trace and cost worksheet.
-- `docs/adr-007-two-phase-commit.md`: design decision.
+- `db/payments.sql`, `docs/two-databases.md`, `docs/two-phase-cost.md`: database setup and transaction trace.
+- `docs/adr/adr-007-two-phase-commit.md`: design decision.
 
-## Main outcome
-Both participants prepare before the coordinator records a durable commit/abort decision. This is an isolated teaching lab: prepared transactions can hold locks if recovery is delayed.
+This is a teaching implementation: prepared transactions can hold locks if recovery is delayed.

@@ -1,15 +1,11 @@
 # P11 — Idempotency and Retry
 
-This folder groups the idempotency-key and bounded-retry implementation.
+**Build:** run `mvn clean test` from this folder. Its Maven entry point builds the canonical integrated source and tests from `../src`; this folder contains the P11-focused implementation and example requests.
 
 ## Included
-- `src/main/java/hotelbooking/reliability/IdempotencyRequestFingerprint.java`
-- `src/main/java/hotelbooking/reliability/IdempotentBookingService.java`
-- `src/main/java/hotelbooking/reliability/RetryClient.java`
-- `src/main/java/hotelbooking/api/ReservationController.java`: API integration for the idempotency key.
+- `src/main/java/hotelbooking/reliability/`: request fingerprint, idempotent booking and bounded retry snapshot.
 - `src/test/java/hotelbooking/reliability/`: fingerprint and retry tests.
 - `docs/requests/`: sample request bodies.
-- `docs/adr-005-idempotency.md`: design decision.
+- `docs/adr/adr-005-idempotency.md`: design decision.
 
-## Main outcome
-The same key and same request body return the same booking result; reusing a key with a different body is rejected. Retries are bounded.
+The same key and body return the same booking result; reusing a key with a different body is rejected. Retries are bounded.

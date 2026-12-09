@@ -54,6 +54,17 @@ Use the same `Idempotency-Key` and same request body when retrying an uncertain 
 
 Each practice now has its own folder with its relevant code, tests, documentation and/or diagrams: [P03](P03/), [P04](P04/), [P05](P05/), [P06](P06/), [P07](P07/), [P08](P08/), [P09](P09/), [P10](P10/), [P11](P11/), [P12](P12/), [P12b](P12b/) and [P12c](P12c/). The root project remains the integrated end-to-end application.
 
+## Build each practice
+
+Each folder has a Maven build entry point:
+- P03: `cd P03; mvn clean test` (standalone Java 17 application and JUnit tests).
+- P04: `cd P04; mvn clean test` (standalone Java 17 project).
+- P05: `cd P05; mvn clean test` (standalone bounded-context contract project).
+- P06–P12c: `cd P06` (or another practice folder) and run `mvn clean test`. These later practices extend the same application, so each folder's POM intentionally compiles the shared canonical source and test suite from `../src`; the folder-local files remain a focused teaching snapshot, not duplicated independent implementations.
+- Full integrated build: run `mvn clean test` at repository root.
+
+The P03 and P04 projects remain independent; P05 is a standalone contract-layer build; P06–P12c each have a working build entry point against the shared application source so they can be validated from their own folder without creating conflicting copies of the same application classes.
+
 ## Practice map
 
 | Practice | Deliverables and implementation | Details |

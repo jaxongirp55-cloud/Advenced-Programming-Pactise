@@ -1,49 +1,40 @@
-# P03 — Hotel Booking, First Version (Java)
+# P03 — Hotel Booking, First Version
 
-P03 is the first, deliberately simple version of the hotel-booking application. The application code remains in **one Java file**, stores reservations **in memory**, and has no Spring Boot, database, REST API or external library.
+P03 is a standalone Maven project. It deliberately keeps the first-version design simple: one application class file, in-memory storage, and no Spring Boot or database.
 
-## Included deliverables
+## Build and test
 
-- `HotelBooking.java` — runnable application and domain model.
-- `docs/requirements.md` — R1–R5, checks, proof lines and half-open date rule.
-- `docs/design-notes.md` — design rationale, method ownership, activity traces, prediction and race analysis.
-- `tests/P03Verification.java` — dependency-free regression checks for R1–R5, date boundaries and the intentionally demonstrated race.
-- `verify.ps1` — Windows PowerShell verification runner.
-- `P03-Java-Project.zip` — complete portable package, including the editable five-page `docs/diagrams.drawio`.
+Requirements: JDK 17+ and Maven 3.9+.
 
-## Requirements implemented
-
-| Requirement | Behaviour |
-|---|---|
-| R1 — Search | List rooms available for the requested stay. |
-| R2 — Book | Book a free room and return a reservation ID. |
-| R3 — No clash | Reject overlapping confirmed stays and invalid date ranges. |
-| R4 — Cancel | Mark the reservation cancelled so it no longer blocks dates. |
-| R5 — View | Find reservation details by ID; unknown ID returns null. |
-
-A stay is half-open: check-in is included and check-out is excluded. Thus 12–14 Nov and 14–16 Nov do not overlap.
-
-## Run on Windows
-
-From this folder, run:
+From this folder:
 
 ```powershell
-java HotelBooking.java
-java HotelBooking.java --race
+mvn clean test
+mvn package
+java -cp target/classes p03.HotelBooking
+java -cp target/classes p03.HotelBooking --race
 ```
 
-The normal demo prints the nine expected lines from the supplied P03 starter ZIP. The race demo intentionally shows two accepted bookings for the same room and dates. This is not a missing P03 fix: P03 demonstrates the check-then-act race; the database-level fix belongs to P09.
+The Maven suite checks search, booking, date clashes, half-open checkout boundaries, cancellation, lookup by reservation ID, and the intentional race demonstration.
 
-## Verify on Windows (JDK 17+)
+## P03 requirements
 
-Run the included regression checks:
+- **R1 — Search:** list rooms available for a date range.
+- **R2 — Book:** reserve a room and return its booking ID.
+- **R3 — No clash:** reject overlapping confirmed stays and invalid dates.
+- **R4 — Cancel:** mark a reservation cancelled so it no longer blocks dates.
+- **R5 — View:** retrieve reservation details by ID.
 
-```powershell
-.\verify.ps1
-```
+A stay is half-open: check-in is included and check-out is excluded. 12–14 November and 14–16 November therefore do not overlap.
 
-The regression harness checks R1–R5, adjacent stays, overlapping stays, cancellation, lookup, confirmation count and the intentionally visible race.
+## Intentional race demonstration
 
-## Limitations
+`--race` deliberately shows two concurrent requests being accepted for the same room and dates. This is the P03 check-then-act race exercise. It is intentionally not fixed here; database-level protection is introduced later in P09.
 
-Reservations disappear when the process stops because storage is in memory. The race is intentionally not fixed in P03. Persistence, API endpoints, distributed coordination and the database concurrency fix are later-practice work.
+## Diagrams and design evidence
+
+See `docs/diagrams.drawio` (editable UML pages), `docs/requirements.md`, and `docs/design-notes.md`.
+
+## Original one-file package
+
+`P03-Java-Project.zip` is retained as the original standalone version supplied for the practice. The Maven project under `src/` is the independently buildable version.

@@ -34,14 +34,23 @@ public class QueuedNotificationSender implements NotificationSender, AutoCloseab
     }
     @Override public void sendConfirmation(NotificationMessage reservation) {
         try {
-            executor.execute(() -> { try { delegate.sendConfirmation(reservation); } catch (RuntimeException ex) { failed.increment(); log.error("Notification failed for {}", reservation.id(), ex); } });
+            executor.execute(() -> {
+                try { delegate.sendConfirmation(reservation); }
+                catch (RuntimeException ex) {
+                    failed.increment();
+                    log.error("Notification failed for {}", reservation.reservationId(), ex);
+                }
+            });
             accepted.increment();
         } catch (java.util.concurrent.RejectedExecutionException ex) {
             rejected.increment();
             throw new NotificationBackpressureException("Notification queue is full; retry delivery later", ex);
         }
     }
-    public NotificationCounts counts() { return new NotificationCounts(accepted.sum(), rejected.sum(), failed.sum(), executor.getQueue().size(), executor.getActiveCount()); }
+    public NotificationCounts counts() {
+        return new NotificationCounts(accepted.sum(), rejected.sum(), failed.sum(),
+                executor.getQueue().size(), executor.getActiveCount());
+    }
     @PreDestroy public void shutdown() {
         executor.shutdown();
         try { if (!executor.awaitTermination(20, TimeUnit.SECONDS)) executor.shutdownNow(); }

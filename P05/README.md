@@ -1,15 +1,12 @@
 # P05 — Bounded Contexts and Quality Scenarios
 
-This folder contains the P05 deliverables separated from the integrated project.
+**Build:** run `mvn clean test` from this folder. This is a small standalone Java 17 Maven project that compiles the bounded-context API and domain contracts included under `src/main/java`.
 
 ## Included
-- `docs/contexts.md`: Rooms, Reservations, Payments and Notifications context definitions, vocabulary, rule ownership and contracts.
-- `docs/quality-scenarios.md`: stakeholder concerns and measurable S1–S6 scenarios.
+- `src/main/java/`: Rooms, Reservations, Payments and Notifications API contracts and domain types.
+- `docs/contexts.md`: context definitions, vocabulary, rule ownership and contracts.
+- `docs/quality-scenarios.md`: measurable S1–S6 scenarios.
 - `docs/requirements.md`: booking requirements and cross-practice invariants.
-- `diagrams/architecture.drawio`: editable context map and module view.
-- `src/main/java/`: public API contracts and domain types used to define each bounded context.
+- `diagrams/architecture.drawio`: editable context/module diagram.
 
-## Main outcome
-Each business rule has one owning context; other contexts communicate through explicit contracts rather than shared mutable entities.
-
-The full integrated application remains at the repository root. This folder is the P05-specific deliverable set, not a separate Spring Boot build.
+The integrated Spring Boot application is at the repository root. P05 isolates the bounded-context contract layer.

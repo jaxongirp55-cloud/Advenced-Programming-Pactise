@@ -1,13 +1,11 @@
 # P10 — Bounded Notification Queue
 
-This folder contains the P10 queue, overload handling and burst-driver evidence.
+**Build:** run `mvn clean test` from this folder. The Maven entry point compiles the canonical integrated source and test suite from `../src`, including the bounded queue and its deterministic backpressure test.
 
 ## Included
-- `src/main/java/hotelbooking/notifications/`: notification contracts and email/queued sender implementations.
-- `src/main/java/hotelbooking/api/NotificationStatsController.java` and `stats/Stats.java`: operational counters.
+- `src/main/java/hotelbooking/notifications/`: notification contracts and bounded queue snapshot.
 - `src/test/java/hotelbooking/notifications/BoundedQueueTest.java`: queue capacity/backpressure tests.
 - `tools/Burst.java`: local burst/saturation driver.
-- `docs/adr-004-notification-concurrency.md`: design decision.
+- `docs/adr/adr-004-notification-concurrency.md`: design decision.
 
-## Main outcome
-Notification work runs through a finite-capacity queue. Overload is visible through backpressure instead of allowing an unbounded queue to consume memory.
+Notification work uses a finite-capacity queue. Overload is visible as backpressure rather than an unbounded queue consuming memory.
