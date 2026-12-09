@@ -94,4 +94,4 @@ The P03 and P04 projects remain independent; P05 is a standalone contract-layer 
 
 ## Test count
 
-The source tree contains 36 unit/architecture test methods across the modular application. P04's standalone suite separately contains the eight tests required by that practice. Test methods present in source are not the same as tests executed: this build environment has no Maven or Docker, so neither JUnit execution nor PostgreSQL/Redis integration has been verified here. Run `mvn test` and the Docker-backed checks before claiming those checks are green.
+The integrated source tree contains the current unit/architecture test suite; P03 also has its own five-test Maven suite and P04 its separate eight-test suite. Test methods present in source are not the same as tests executed: Maven and Docker were not available in the assembly environment, so these newly added Maven entry points have not been run here. Run `mvn clean test` from each practice folder and complete Docker-backed checks before claiming those checks are green.
