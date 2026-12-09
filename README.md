@@ -52,7 +52,7 @@ Use the same `Idempotency-Key` and same request body when retrying an uncertain 
 
 ## Separate practice folders
 
-Each practice now has its own folder with its relevant code, tests, documentation and/or diagrams: [P04](P04/), [P05](P05/), [P06](P06/), [P07](P07/), [P08](P08/), [P09](P09/), [P10](P10/), [P11](P11/), [P12](P12/), [P12b](P12b/) and [P12c](P12c/). The root project remains the integrated end-to-end application.
+Each practice now has its own folder with its relevant code, tests, documentation and/or diagrams: [P03](P03/), [P04](P04/), [P05](P05/), [P06](P06/), [P07](P07/), [P08](P08/), [P09](P09/), [P10](P10/), [P11](P11/), [P12](P12/), [P12b](P12b/) and [P12c](P12c/). The root project remains the integrated end-to-end application.
 
 ## Practice map
 
