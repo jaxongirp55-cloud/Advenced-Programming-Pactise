@@ -1,5 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
+CREATE SCHEMA IF NOT EXISTS notifications;
+
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'replicator') THEN
     CREATE ROLE replicator WITH REPLICATION LOGIN PASSWORD 'hotel_replication_password';
@@ -45,6 +47,7 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
   completed_at TIMESTAMPTZ
 );
 
+-- Reservations owns the outbox because event intent is committed with the booking.
 CREATE TABLE IF NOT EXISTS notification_outbox (
   id BIGSERIAL PRIMARY KEY,
   event_id UUID NOT NULL UNIQUE,
@@ -94,10 +97,25 @@ CREATE TABLE IF NOT EXISTS front_desk_edits (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS notification_deliveries (
+-- Notifications owns only objects in its own schema.
+CREATE TABLE IF NOT EXISTS notifications.notification_deliveries (
   event_id UUID PRIMARY KEY,
   status VARCHAR(20) NOT NULL CHECK (status IN ('PROCESSING','DELIVERED','FAILED')),
   attempts INTEGER NOT NULL DEFAULT 1,
   delivered_at TIMESTAMPTZ,
   last_error TEXT
+);
+
+CREATE TABLE IF NOT EXISTS notifications.emails (
+  event_id UUID PRIMARY KEY,
+  reservation_id VARCHAR(40) NOT NULL,
+  recipient VARCHAR(180) NOT NULL,
+  guest_name VARCHAR(120) NOT NULL,
+  room_number VARCHAR(16) NOT NULL,
+  check_in DATE NOT NULL,
+  check_out DATE NOT NULL,
+  subject VARCHAR(200) NOT NULL,
+  status VARCHAR(20) NOT NULL CHECK (status IN ('SENT','FAILED')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  sent_at TIMESTAMPTZ
 );
