@@ -1,4 +1,4 @@
-# P05 — Stakeholders and quality scenarios S1–S6
+# P05–P14 — Stakeholders and quality scenarios S1–S7
 
 | Stakeholder | Concern |
 |---|---|
@@ -18,7 +18,8 @@
 | S4 | Reliability | Confirmation relay is stopped after booking commit | Outbox row remains pending and can be relayed after restart | Every committed booking has its notification event in the same transaction |
 | S5 | Modifiability | Replace email transport with SMS | Booking and reservation rules remain unchanged | BookingService depends on NotificationSender contract only |
 | S6 | Security / integrity | Client repeats an uncertain POST with the same idempotency key | Same reservation ID is returned; altered body is rejected | One reservation per key; altered payload returns HTTP 409 |
+| S7 | Release independence | Change the email subject or provider adapter while Reservations is stable | The Notifications implementation can be changed behind its public Note contract and ownership test without changing reservation persistence | Module-level source change is limited to Notifications; after future service extraction, a separately deployable Notifications release must pass its contract tests without a Reservations release |
 
 ### Measurement record
 
-The scenarios above define measurable acceptance criteria. Runtime measurements are intentionally not fabricated: run `mvn test`, start Docker services, capture request timings, and enter actual values in `cache-experiment.md` and `two-phase-cost.md` on the target machine.
+The scenarios above define measurable acceptance criteria. Runtime measurements are intentionally not fabricated: run `mvn test`, start Docker services, capture request timings, and enter actual values in `cache-experiment.md` and `two-phase-cost.md` on the target machine. S7 is an architectural release-independence scenario, not a claim that this modular monolith can already deploy individual modules independently.
