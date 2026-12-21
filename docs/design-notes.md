@@ -1,4 +1,4 @@
-# Design notes — P04–P12c
+# Design notes — P04–P14
 
 ## P04 — Refactor without changing behaviour
 
@@ -46,6 +46,14 @@ The hotel and payments databases are separate PostgreSQL participants. Each part
 
 The outbox row is written in the booking transaction. A scheduled relay publishes it to Redis Streams; the consumer records event IDs to deduplicate at-least-once delivery. The booking saga holds the room, requests payment, confirms on success, and compensates by releasing the hold/refunding on failure. Payment capture is unique per reservation so retrying an uncertain payment does not debit twice. Version vectors classify updates as before, after, equal or concurrent; concurrent edits are surfaced rather than silently overwritten. Clients submit the vector they observed with the edit.
 
-## Verification boundary
+## P13 — Service-boundary design studio
 
-P04 production sources and the normal demo can be compiled with Java 21 using `javac`. The full Spring Boot project requires Maven and Docker. The current environment did not have Maven or Docker, so no claim is made that database/Redis integration or the full JUnit suite was executed here. Run the commands in `api-check.md` and `README.md` locally before presenting those infrastructure checks as passed.
+The system is kept as a modular monolith for now. Reservations owns booking state and the transactional outbox; Notifications owns delivery records and email persistence; Payments owns its participant database; Rooms owns the room catalogue. The comparison across monolith, modular monolith and microservices is in `service-boundaries.md`; S1–S7 scoring and operational cost assumptions are in `scorecard.md`; ADR-009 records the decision and its reversal triggers. The new Service boundaries page in `diagrams/architecture.drawio` records call versus event crossings.
+
+Runtime failure observations must be completed on the Docker host. The design notes and scorecard distinguish source-derived expectations from observations and do not invent measurements.
+
+## P14 — Notifications as a clean module
+
+The outbox writer and relay now live in `hotelbooking.reservations.internal`, because they write the Reservations-owned `notification_outbox` table. Both publisher and consumer use the shared `hotelbooking.broker.RedisStreamBroker` transport adapter. Notifications exposes `Note` as its public delivery value and owns `notifications.emails` plus `notifications.notification_deliveries`. `EmailService` is the only production component that writes the email table. `TableOwnershipTest` checks that other modules cannot reference Notifications-owned tables and that Notifications SQL stays inside its own schema.
+
+Run `mvn clean test` from the repository root. Then run `docker compose up -d --wait`, verify `\dt notifications.*`, book a test reservation, and inspect the outbox, stream and Notifications tables. The tests and Docker-backed checks must be run on the project machine before reporting them as green.
